@@ -17,21 +17,6 @@
       "sha256": "33362adbb8974a5314d2f4904153e628e569431f73ed2f0390bc6b00a94c776c"
     },
     {
-      "event": "crickets_night",
-      "file": "assets/sound/p2/crickets_night.ogg",
-      "duration": 11.0,
-      "peak_db": -29,
-      "loop": true,
-      "source": {
-        "author": "Joseph SARDIN",
-        "license": "CC0-1.0",
-        "url": "https://bigsoundbank.com/song-of-nocturnal-insect-2-s0425.html",
-        "source_sha256": "e2844a9c4535afef647aef0e053786ed0257a14a65f4fd2f7b77da1fa855418f"
-      },
-      "processing": "1s excerpt, highpass100, 4 lowpass filters at 2400Hz, 1s wrap crossfade, peak normalize",
-      "sha256": "1f436bad6b305a68fb46ad6de506aa85d93864180857c906abb35d620d3ff445"
-    },
-    {
       "event": "rain_loop",
       "file": "assets/sound/p2/rain_loop.ogg",
       "duration": 24.0,

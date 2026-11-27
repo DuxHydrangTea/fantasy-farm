@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://ci8os8lq25a5f"]
 
-[ext_resource type="Texture2D" path="res://assets/Animals/Kapybara/Land/Kapybara_Land.png" id="sheet"]
+[ext_resource type="Texture2D" uid="uid://boh05ippqnhp2" path="res://assets/Animals/Kapybara/Land/Kapybara_Land.png" id="sheet"]
 
 [sub_resource type="AtlasTexture" id="idle_0"]
 atlas = ExtResource("sheet")
@@ -56,28 +56,52 @@ region = Rect2(224, 32, 32, 32)
 
 [resource]
 animations = [{
-"frames": [
-{"duration": 2.0, "texture": SubResource("idle_0")},
-{"duration": 1.0, "texture": SubResource("idle_1")},
-{"duration": 1.0, "texture": SubResource("idle_2")},
-{"duration": 1.0, "texture": SubResource("idle_3")},
-{"duration": 1.0, "texture": SubResource("idle_4")}
-],
-"loop": true,
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("idle_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_4")
+}],
+"loop": 1,
 "name": &"idle",
 "speed": 5.0
 }, {
-"frames": [
-{"duration": 1.0, "texture": SubResource("walk_0")},
-{"duration": 1.0, "texture": SubResource("walk_1")},
-{"duration": 1.0, "texture": SubResource("walk_2")},
-{"duration": 1.0, "texture": SubResource("walk_3")},
-{"duration": 1.0, "texture": SubResource("walk_4")},
-{"duration": 1.0, "texture": SubResource("walk_5")},
-{"duration": 1.0, "texture": SubResource("walk_6")},
-{"duration": 1.0, "texture": SubResource("walk_7")}
-],
-"loop": true,
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("walk_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_7")
+}],
+"loop": 1,
 "name": &"walk",
 "speed": 8.0
 }]

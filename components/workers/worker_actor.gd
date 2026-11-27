@@ -32,6 +32,7 @@ var behaviour: WorkerBehaviourComponent
 var care_action: Node2D
 ## Biểu tượng công việc cạnh nhãn.
 var task_icon: Sprite2D
+var ambient: NpcAmbientBehaviour
 
 func _enter_tree() -> void:
 	basket = get_node("Basket") as InventoryComponent
@@ -54,6 +55,10 @@ func _ready() -> void:
 		behaviour.set_physics_process(false)
 		return
 	_apply_definition()
+	ambient = NpcAmbientBehaviour.new()
+	ambient.name = "AmbientBehaviour"
+	add_child(ambient)
+	ambient.configure(self, movement, animation)
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge.scale = Vector2(0.45, 0.45)
 	var plate: StyleBoxFlat = StyleBoxFlat.new()

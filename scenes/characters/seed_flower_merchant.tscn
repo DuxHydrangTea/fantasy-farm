@@ -11,10 +11,11 @@
 [sub_resource type="RectangleShape2D" id="Trunk"]
 size = Vector2(12, 8)
 
-[node name="LaiBuon" type="StaticBody2D" unique_id=781951072 node_paths=PackedStringArray("shop_ui", "bubble", "bubble_text", "prompt", "bubble_timer")]
+[node name="LaiBuon" type="CharacterBody2D" unique_id=781951072 node_paths=PackedStringArray("shop_ui", "bubble", "bubble_text", "prompt", "bubble_timer")]
 texture_filter = 1
-collision_mask = 0
+collision_mask = 17
 script = ExtResource("1_wxroq")
+chatter_role = &"seed"
 catalog = ExtResource("2_75qgq")
 shop_ui = NodePath("ShopUI")
 bubble = NodePath("Bubble")

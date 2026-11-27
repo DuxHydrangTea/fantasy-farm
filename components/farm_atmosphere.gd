@@ -37,17 +37,17 @@ static func music_for_hour(hour: float) -> StringName:
 		return &"music_twilight"
 	return &"music_day"
 
-## Tính mức mục tiêu cho chim, dế và mưa theo giờ, thời tiết và cường độ.
+## Tính mức mục tiêu cho tiếng chim và mưa theo giờ, thời tiết và cường độ.
 static func environment_targets(hour: float, weather: int, strength: float) -> Dictionary:
 	hour = fposmod(hour, 24.0)
 	var daylight: float = smoothstep(4.5, 7.0, hour) * (1.0 - smoothstep(17.0, 19.0, hour))
 	var rain: float = clampf(strength, 0.0, 1.0) if weather == WeatherManager.Weather.RAIN else 0.0
 	var wind: float = clampf(strength, 0.0, 1.0) if weather == WeatherManager.Weather.WINDY else 0.0
 	var wildlife: float = (1.0 - 0.8 * rain) * (1.0 - 0.45 * wind)
-	return {&"birds_day": daylight * wildlife * 0.55, &"crickets_night": (1.0 - daylight) * wildlife * 0.4, &"rain_loop": rain * 0.65}
+	return {&"birds_day": daylight * wildlife * 0.55, &"rain_loop": rain * 0.65}
 
 func _ready() -> void:
-	for key: StringName in [&"birds_day", &"crickets_night", &"rain_loop"]:
+	for key: StringName in [&"birds_day", &"rain_loop"]:
 		var voice: AudioStreamPlayer = _voice(String(key), &"Ambience")
 		voice.stream = _loop(key)
 		environment[key] = voice

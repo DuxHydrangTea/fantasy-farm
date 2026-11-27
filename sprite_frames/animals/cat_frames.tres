@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://dranwa8mo1sft"]
 
-[ext_resource type="Texture2D" path="res://assets/Animals/Cat/cat.png" id="1_sheet"]
+[ext_resource type="Texture2D" uid="uid://btngsmif0npf4" path="res://assets/Animals/Cat/cat.png" id="1_sheet"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_idle_0"]
 atlas = ExtResource("1_sheet")
@@ -92,37 +92,84 @@ region = Rect2(840, 0, 40, 32)
 
 [resource]
 animations = [{
-"frames": [{"duration": 1.0, "texture": SubResource("AtlasTexture_idle_0")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_idle_1")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_idle_2")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_idle_3")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_idle_4")}],
-"loop": true,
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_4")
+}],
+"loop": 1,
 "name": &"idle",
 "speed": 3.0
 }, {
-"frames": [{"duration": 1.0, "texture": SubResource("AtlasTexture_stretch_0")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_stretch_1")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_stretch_2")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_stretch_3")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_stretch_4")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_stretch_5")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_stretch_6")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_stretch_7")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_stretch_8")}],
-"loop": false,
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_stretch_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_stretch_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_stretch_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_stretch_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_stretch_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_stretch_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_stretch_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_stretch_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_stretch_8")
+}],
+"loop": 0,
 "name": &"stretch",
 "speed": 10.0
 }, {
-"frames": [{"duration": 1.0, "texture": SubResource("AtlasTexture_walk_1")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_walk_2")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_walk_3")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_walk_4")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_walk_5")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_walk_6")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_walk_7")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_walk_8")}],
-"loop": true,
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_8")
+}],
+"loop": 1,
 "name": &"walk",
 "speed": 10.0
 }]

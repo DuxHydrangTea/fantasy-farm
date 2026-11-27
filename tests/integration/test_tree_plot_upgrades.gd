@@ -30,17 +30,17 @@ func before_each() -> void:
 	service.profile_ready = true
 	world.player.wallet.set_balance(100000000)
 
-func test_each_purchase_unlocks_exactly_nine_more_cells_in_only_one_region() -> void:
+func test_each_purchase_unlocks_one_column_in_only_one_region() -> void:
 	assert_true(service.catalog.valid())
 	for kind: TreeDefinition.Kind in [FRUIT, TIMBER]:
 		for level: int in range(1, 18):
 			var count: int = 0
 			var origin: Vector2i = TreePlantation.region_for(kind).position + Vector2i(2,3)
 			for x: int in range(17):
-				for y: int in range(9):
+				for y: int in range(TreePlantation.row_count(kind)):
 					if TreePlotUpgradeState.allows(service.state.capture(), origin + Vector2i(x*3,y*3), kind):
 						count += 1
-			assert_eq(count, level * 9)
+			assert_eq(count, level * TreePlantation.row_count(kind))
 			if level < 17:
 				var price: int = service.catalog.price(kind, level)
 				var coins: int = world.player.wallet.balance
@@ -76,13 +76,13 @@ func test_locked_plot_does_not_consume_sapling_and_unlocked_plot_can_be_planted(
 func test_insufficient_stale_reentry_and_rollback_preserve_coins_and_progress() -> void:
 	world.player.wallet.set_balance(29999)
 	assert_eq(service.purchase(FRUIT, 1, 30000).code, "insufficient_coins")
-	assert_eq(service.state.capacity(FRUIT), 9)
+	assert_eq(service.state.capacity(FRUIT), 10)
 	world.player.wallet.set_balance(100000)
 	assert_eq(service.purchase(FRUIT, 1, 1).code, "stale_offer")
 	var nested: Array[String] = []
 	var callback: Callable = func(_coins: int) -> void:
 		nested.append(str(service.purchase(TIMBER, 1, 40000).code))
-		assert_eq(service.state.capacity(FRUIT), 18)
+		assert_eq(service.state.capacity(FRUIT), 20)
 		assert_true(service.state.is_busy())
 	world.player.wallet.changed.connect(callback)
 	assert_true(service.purchase(FRUIT, 1, 30000).ok)
@@ -93,7 +93,7 @@ func test_insufficient_stale_reentry_and_rollback_preserve_coins_and_progress() 
 	service.state = RejectState.new()
 	assert_false(service.purchase(FRUIT, 1, 30000).ok)
 	assert_eq(world.player.wallet.balance, 70000)
-	assert_eq(service.state.capacity(FRUIT), 9)
+	assert_eq(service.state.capacity(FRUIT), 10)
 	service.profile_ready = false
 	assert_eq(service.quote(FRUIT).code, "unavailable")
 
@@ -113,7 +113,7 @@ func test_save_restore_keeps_paid_empty_plots_and_rejects_tree_on_locked_plot() 
 	var snapshot: Dictionary = adapter.capture("tree_plot_test",1,now)
 	assert_true(SaveSchema.validate(snapshot,adapter.catalog).ok)
 	assert_true(adapter.restore(snapshot,now).ok)
-	assert_eq(service.state.capacity(FRUIT),18)
+	assert_eq(service.state.capacity(FRUIT),20)
 	var tree: PerennialTree = world.trees.create_tree(Vector2i(60,85),world.trees.definitions[&"apple"],now)
 	var invalid: Dictionary = adapter.capture("tree_plot_test",2,now)
 	assert_false(SaveSchema.validate(invalid,adapter.catalog).ok)
@@ -121,6 +121,8 @@ func test_save_restore_keeps_paid_empty_plots_and_rejects_tree_on_locked_plot() 
 	assert_eq(world.trees.trees.size(),1)
 	var legacy: Dictionary = invalid.duplicate(true)
 	legacy.version = 34
+	legacy.land_columns = 1
+	legacy.land_starting_columns = 1
 	legacy.erase("tree_plot_upgrades")
 	var checked: Dictionary = SaveSchema.validate(legacy,adapter.catalog)
 	assert_true(checked.ok,str(checked))
@@ -128,12 +130,12 @@ func test_save_restore_keeps_paid_empty_plots_and_rejects_tree_on_locked_plot() 
 	assert_eq(checked.snapshot.coins,legacy.coins)
 	assert_true(adapter.restore(checked.snapshot,now).ok)
 	assert_eq(world.trees.trees.size(),1)
-	assert_eq(service.state.capacity(FRUIT),153)
+	assert_eq(service.state.capacity(FRUIT),170)
 	# Cutting/uprooting never re-locks paid or migrated land.
 	tree = world.trees.trees[Vector2i(60,85)]
 	world.trees.remove_tree(tree)
 	tree.free()
-	assert_eq(service.state.capacity(FRUIT),153)
+	assert_eq(service.state.capacity(FRUIT),170)
 	assert_true(SaveSchema.validate(adapter.capture("tree_plot_test",3,now),adapter.catalog).ok)
 
 func test_purchase_autosaves_and_io_failure_retries_without_charging_again() -> void:

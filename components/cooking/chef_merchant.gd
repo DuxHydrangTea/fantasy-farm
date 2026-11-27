@@ -13,6 +13,7 @@ var _world: FarmWorld
 var _status_elapsed: float = 0.0
 
 func _enter_tree() -> void:
+	chatter_role = &"chef"
 	super._enter_tree()
 	if menu is CookingMenu:
 		return

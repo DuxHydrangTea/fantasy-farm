@@ -8,7 +8,9 @@ extends Node
 @warning_ignore("unused_signal") # FruitTree phát sau khi giao dịch nhận quả đã thành công.
 signal harvest_yielded(item: ItemDefinition, amount: int, at: Vector2, inventory: InventoryComponent, drop_height: float)
 ## Vùng ô trồng cây ăn quả.
-const FRUIT_REGION: Rect2i = Rect2i(10, 58, 53, 30)
+const FRUIT_REGION: Rect2i = Rect2i(10, 58, 53, 33)
+## Độ lệch hiển thị của vườn cây ăn quả so với các ô lưu.
+const FRUIT_LAYOUT_OFFSET: Vector2 = Vector2(0, -12)
 ## Vùng ô trồng cây lấy gỗ.
 const TIMBER_REGION: Rect2i = Rect2i(66, 58, 52, 30)
 ## Thế giới chứa cây, đất và các hệ thống liên quan.
@@ -28,7 +30,8 @@ var plot_boards: Dictionary[TreeDefinition.Kind, TreePlotBoard] = {}
 func _ready() -> void:
 	# Khu đất mới nằm dưới giới hạn camera cũ (1080), mở cả vùng đi lại/click.
 	var ground: TileMapLayer = world.farming.ground
-	var bottom: Vector2 = ground.to_global(ground.map_to_local(Vector2i(0, TIMBER_REGION.end.y + 3)))
+	var bottom_row: int = maxi(FRUIT_REGION.end.y, TIMBER_REGION.end.y) + 3
+	var bottom: Vector2 = ground.to_global(ground.map_to_local(Vector2i(0, bottom_row)))
 	world.player.camera.limit_bottom = maxi(world.player.camera.limit_bottom, ceili(bottom.y))
 	for file: String in ResourceLoader.list_directory("res://trees/definitions"):
 		if file.ends_with(".tres"):
@@ -39,6 +42,10 @@ func _ready() -> void:
 ## Trả vùng ô tương ứng loại cây.
 static func region_for(kind: TreeDefinition.Kind) -> Rect2i:
 	return FRUIT_REGION if kind == TreeDefinition.Kind.FRUIT else TIMBER_REGION
+
+## Số hàng có thể trồng trong mỗi cột.
+static func row_count(kind: TreeDefinition.Kind) -> int:
+	return floori(float(region_for(kind).size.y - 5) / 3.0) + 1
 
 ## Kiểm tra ô thuộc lưới trồng hợp lệ và chừa khoảng cách tán với biên vùng.
 static func valid_cell(cell: Vector2i, kind: TreeDefinition.Kind) -> bool:
@@ -54,6 +61,9 @@ func _column_spacing(kind: TreeDefinition.Kind) -> float:
 	# past the old edge. Whole local pixels keep the pixel art crisp.
 	return floorf((columns - 1) * old_step / (columns - 0.5))
 
+static func _layout_offset(kind: TreeDefinition.Kind) -> Vector2:
+	return FRUIT_LAYOUT_OFFSET if kind == TreeDefinition.Kind.FRUIT else Vector2.ZERO
+
 ## Chuyển ô lưu thành vị trí toàn cục, áp dụng độ lệch hàng so le.
 func point_for(cell: Vector2i) -> Vector2:
 	var farmland: TileMapLayer = world.farming.farmland
@@ -65,16 +75,18 @@ func point_for(cell: Vector2i) -> Vector2:
 		var row: int = floori(float(cell.y - origin.y) / 3.0)
 		var spacing: float = _column_spacing(kind)
 		local.x += column * (spacing - farmland.tile_set.tile_size.x * 3.0) + posmod(row, 2) * spacing * 0.5
+		local += _layout_offset(kind)
 	return farmland.to_global(local)
 
-## Chuyển điểm toàn cục sang ô farmland.
-func cell_for(point: Vector2) -> Vector2i:
-	return world.farming.world_to_cell(point)
+## Chuyển điểm toàn cục sang ô logic của khu trồng.
+func cell_for(point: Vector2, kind: TreeDefinition.Kind) -> Vector2i:
+	var farmland: TileMapLayer = world.farming.farmland
+	return farmland.local_to_map(farmland.to_local(point) - _layout_offset(kind))
 
 ## Tìm ô trồng gần điểm toàn cục theo hàng so le của loại cây.
 func planting_cell(point: Vector2, kind: TreeDefinition.Kind) -> Vector2i:
 	var origin: Vector2i = region_for(kind).position + Vector2i(2, 3)
-	var row: int = roundi(float(cell_for(point).y - origin.y) / 3.0)
+	var row: int = roundi(float(cell_for(point, kind).y - origin.y) / 3.0)
 	var row_cell: Vector2i = origin + Vector2i(0, row * 3)
 	var farmland: TileMapLayer = world.farming.farmland
 	var local: Vector2 = farmland.to_local(point)
@@ -85,8 +97,7 @@ func planting_cell(point: Vector2, kind: TreeDefinition.Kind) -> Vector2i:
 
 ## Kiểm tra điểm nằm trong vùng logic của một trong hai khu trồng.
 func in_region(point: Vector2) -> bool:
-	var cell: Vector2i = cell_for(point)
-	return FRUIT_REGION.has_point(cell) or TIMBER_REGION.has_point(cell)
+	return FRUIT_REGION.has_point(cell_for(point, TreeDefinition.Kind.FRUIT)) or TIMBER_REGION.has_point(cell_for(point, TreeDefinition.Kind.TIMBER))
 
 ## Trả hình chữ nhật nhận nhấp chuột quanh tâm ô trồng cây.
 static func plot_hit_rect(center: Vector2) -> Rect2:

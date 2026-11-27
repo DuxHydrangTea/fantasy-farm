@@ -39,9 +39,8 @@ func test_wildlife_reacts_to_day_night_rain_and_wind() -> void:
 	var rain: Dictionary = FarmAtmosphere.environment_targets(12.0, WeatherManager.Weather.RAIN, 1.0)
 	var wind: Dictionary = FarmAtmosphere.environment_targets(12.0, WeatherManager.Weather.WINDY, 1.0)
 	assert_gt(float(day[&"birds_day"]), 0.0)
-	assert_eq(float(day[&"crickets_night"]), 0.0)
 	assert_eq(float(night[&"birds_day"]), 0.0)
-	assert_gt(float(night[&"crickets_night"]), 0.0)
+	assert_eq(float(night[&"rain_loop"]), 0.0)
 	assert_almost_eq(float(rain[&"birds_day"]), float(day[&"birds_day"]) * 0.2, 0.001)
 	assert_gt(float(rain[&"rain_loop"]), 0.0)
 	assert_lt(float(wind[&"birds_day"]), float(day[&"birds_day"]))
@@ -56,7 +55,6 @@ func test_environment_fades_and_stops_inactive_loops_without_wind_duplication() 
 	assert_true(atmosphere.environment[&"birds_day"].playing, "Outgoing bed fades, not cuts")
 	atmosphere.advance_mix(22.0, WeatherManager.Weather.RAIN, 1.0, 4.0)
 	assert_false(atmosphere.environment[&"birds_day"].playing)
-	assert_true(atmosphere.environment[&"crickets_night"].playing)
 	assert_true(atmosphere.environment[&"rain_loop"].playing)
 	assert_false(atmosphere.environment.has(&"wind_loop"))
 	atmosphere.advance_mix(22.0, WeatherManager.Weather.SUNNY, 1.0, 4.0)
@@ -77,7 +75,7 @@ func test_music_crossfades_and_rapid_return_reuses_the_playing_track() -> void:
 	assert_false(atmosphere.music_voices[1 - day_index].playing)
 	for index: int in range(100):
 		atmosphere.advance_mix(float(index % 24), index % 4, 1.0, 0.1)
-	assert_eq(atmosphere.get_child_count(), 5)
+	assert_eq(atmosphere.get_child_count(), 4)
 	assert_eq(atmosphere.music_voices.size(), 2)
 
 func test_music_mute_is_independent_and_saved_with_settings() -> void:
@@ -97,7 +95,8 @@ func test_music_mute_is_independent_and_saved_with_settings() -> void:
 	assert_true(sliders.has(&"music"))
 
 func test_all_streams_loop_and_unstarted_world_is_silent() -> void:
-	assert_eq(FarmAtmosphere.CATALOG.size(), 6)
+	assert_eq(FarmAtmosphere.CATALOG.size(), 5)
+	assert_eq(atmosphere.environment.keys(), [&"birds_day", &"rain_loop"])
 	for key: StringName in atmosphere.environment:
 		assert_false(atmosphere.environment[key].playing)
 		assert_eq(atmosphere.environment[key].bus, &"Ambience")

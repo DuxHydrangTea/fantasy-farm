@@ -30,7 +30,7 @@ func _draw() -> void:
 	for kind: TreeDefinition.Kind in [TreeDefinition.Kind.FRUIT, TreeDefinition.Kind.TIMBER]:
 		var origin: Vector2i = TreePlantation.region_for(kind).position + Vector2i(2, 3)
 		for column: int in range(17):
-			for row: int in range(9):
+			for row: int in range(TreePlantation.row_count(kind)):
 				var cell: Vector2i = origin + Vector2i(column * 3, row * 3)
 				var point: Vector2 = to_local(plantation.point_for(cell))
 				var unlocked: bool = TreePlotUpgradeState.allows(levels, cell, kind)

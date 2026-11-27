@@ -1,0 +1,68 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/Tiles/Pavement_Tiles.png" id="1_bxqgx"]
+[ext_resource type="Texture2D" path="res://assets/Tiles/Bridge/Bridge_Stone_Horizontal.png" id="2_afom6"]
+[ext_resource type="Texture2D" path="res://assets/Tiles/Grass/Grass_Tiles_1.png" id="3_7ocjo"]
+[ext_resource type="Texture2D" path="res://assets/Tiles/Grass/Path_Decoration.png" id="4_ov2k2"]
+[ext_resource type="Texture2D" path="res://assets/Tiles/Grass/farm_path_warm_east_west.png" id="5_ux3b2"]
+[ext_resource type="Texture2D" path="res://assets/Tiles/Grass/farm_path_warm_north_south.png" id="6_dmnqe"]
+
+[ext_resource type="Texture2D" path="res://assets/Tiles/Grass/Trial/grass_ground_5_variants.png" id="7_bank_grass"]
+
+[ext_resource type="Texture2D" path="res://assets/Tiles/Grass/farm_path_warm_junction.png" id="brick_junction"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fauws"]
+texture = ExtResource("1_bxqgx")
+1:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_7c6b0"]
+texture = ExtResource("2_afom6")
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3s6d5"]
+texture = ExtResource("3_7ocjo")
+1:6/0 = 0
+1:6/0/modulate = Color(0.89, 0.9, 0.91, 1)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_coxwj"]
+texture = ExtResource("4_ov2k2")
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hjtl5"]
+texture = ExtResource("5_ux3b2")
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sg12y"]
+texture = ExtResource("6_dmnqe")
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="AisleGrass"]
+texture = ExtResource("7_bank_grass")
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="BrickJunction"]
+texture = ExtResource("brick_junction")
+0:0/0 = 0
+
+[resource]
+sources/0 = SubResource("TileSetAtlasSource_fauws")
+sources/1 = SubResource("TileSetAtlasSource_7c6b0")
+sources/2 = SubResource("TileSetAtlasSource_3s6d5")
+sources/3 = SubResource("TileSetAtlasSource_coxwj")
+sources/4 = SubResource("TileSetAtlasSource_hjtl5")
+sources/5 = SubResource("TileSetAtlasSource_sg12y")
+sources/6 = SubResource("AisleGrass")
+sources/7 = SubResource("BrickJunction")

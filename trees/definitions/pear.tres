@@ -5,8 +5,9 @@
 [ext_resource type="Script" uid="uid://dexpywdsy1ft0" path="res://scripts/tree_definition.gd" id="script"]
 [ext_resource type="Texture2D" path="res://crops/fruit_trees/shared/stage_01.tres" id="stage1"]
 [ext_resource type="Texture2D" path="res://crops/fruit_trees/shared/stage_02.tres" id="stage2"]
-[ext_resource type="Texture2D" path="res://crops/fruit_trees/shared/stage_03.tres" id="stage3"]
+[ext_resource type="Texture2D" path="res://assets/Trees/FruitTrees64x80/NoFruit/pear.png" id="stage3"]
 [ext_resource type="Resource" path="res://items/trees/pear_star.tres" id="star"]
+[ext_resource type="Texture2D" path="res://assets/Trees/Shadows/Variants64x80/golden_aspen_shadow.png" id="ground_shadow"]
 
 [resource]
 script = ExtResource("script")
@@ -20,3 +21,5 @@ star_harvest_item = ExtResource("star")
 harvest_item = ExtResource("product")
 stage_textures = Array[Texture2D]([ExtResource("stage1"), ExtResource("stage2"), ExtResource("stage3")])
 ready_texture = ExtResource("ready")
+ground_shadow_texture = ExtResource("ground_shadow")
+ground_shadow_offset = Vector2(0, -3)

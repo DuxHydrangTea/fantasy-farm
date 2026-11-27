@@ -74,7 +74,7 @@ func _tree_plot_candidates(origin: Vector2, clicked_mode: bool) -> Array[Interac
 	var display: TreePlotDisplay = plantation.plot_display
 	for kind: TreeDefinition.Kind in [TreeDefinition.Kind.FRUIT, TreeDefinition.Kind.TIMBER]:
 		var region: Rect2i = TreePlantation.region_for(kind).grow(4)
-		if not region.has_point(plantation.cell_for(origin)):
+		if not region.has_point(plantation.cell_for(origin, kind)):
 			continue
 		var center_cell: Vector2i = plantation.planting_cell(origin, kind)
 		if clicked_mode:

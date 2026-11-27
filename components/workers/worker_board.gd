@@ -17,6 +17,8 @@ func _enter_tree() -> void:
 	add_child(menu)
 
 func _ready() -> void:
+	if worker_access:
+		chatter_role = &"worker"
 	super._ready()
 	if worker_access:
 		get_node("Sprite2D").hide()

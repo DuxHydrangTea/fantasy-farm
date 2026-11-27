@@ -1,18 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://b88q3yo5px32j"]
 
-[ext_resource type="Texture2D" path="res://assets/Animals/Sparrow/sparrow.png" id="sheet"]
-
-[sub_resource type="AtlasTexture" id="Perch"]
-atlas = ExtResource("sheet")
-region = Rect2(0, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="Peck"]
-atlas = ExtResource("sheet")
-region = Rect2(16, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="Hop"]
-atlas = ExtResource("sheet")
-region = Rect2(32, 0, 16, 16)
+[ext_resource type="Texture2D" uid="uid://dgk7rau1ra4tj" path="res://assets/Animals/Sparrow/sparrow.png" id="sheet"]
 
 [sub_resource type="AtlasTexture" id="WingsUp"]
 atlas = ExtResource("sheet")
@@ -30,15 +18,51 @@ region = Rect2(80, 0, 16, 16)
 atlas = ExtResource("sheet")
 region = Rect2(96, 0, 16, 16)
 
+[sub_resource type="AtlasTexture" id="Perch"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Peck"]
+atlas = ExtResource("sheet")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Hop"]
+atlas = ExtResource("sheet")
+region = Rect2(32, 0, 16, 16)
+
 [resource]
 animations = [{
-"frames": [{"duration": 23.0, "texture": SubResource("Perch")}, {"duration": 1.0, "texture": SubResource("Peck")}, {"duration": 8.0, "texture": SubResource("Perch")}, {"duration": 1.0, "texture": SubResource("Hop")}],
-"loop": true,
-"name": &"idle",
-"speed": 7.0
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("WingsUp")
 }, {
-"frames": [{"duration": 1.0, "texture": SubResource("WingsUp")}, {"duration": 1.0, "texture": SubResource("WingsLevel")}, {"duration": 1.0, "texture": SubResource("WingsDown")}, {"duration": 1.0, "texture": SubResource("WingsRecover")}],
-"loop": true,
+"duration": 1.0,
+"texture": SubResource("WingsLevel")
+}, {
+"duration": 1.0,
+"texture": SubResource("WingsDown")
+}, {
+"duration": 1.0,
+"texture": SubResource("WingsRecover")
+}],
+"loop": 1,
 "name": &"fly",
 "speed": 12.0
+}, {
+"frames": [{
+"duration": 23.0,
+"texture": SubResource("Perch")
+}, {
+"duration": 1.0,
+"texture": SubResource("Peck")
+}, {
+"duration": 8.0,
+"texture": SubResource("Perch")
+}, {
+"duration": 1.0,
+"texture": SubResource("Hop")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 7.0
 }]

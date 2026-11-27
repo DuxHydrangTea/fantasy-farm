@@ -266,6 +266,52 @@ func test_invalid_drag_payload_cannot_move_or_duplicate_items() -> void:
 	assert_false(target._can_drop_data(Vector2.ZERO, {"inventory": null, "slot": 0, "item_id": &"hoe"}))
 	assert_eq(bag.count_item(&"hoe"), 1)
 
+func test_destroy_removes_only_the_confirmed_amount_from_the_inspected_slot() -> void:
+	var produce: ItemDefinition = preload("res://items/harvest_produces/carrot_produces.tres")
+	assert_eq(bag.add(produce, 4), 4)
+	assert_eq(bag.add(produce, 6, ItemQuality.Tier.SILVER), 6)
+	var index: int = -1
+	for candidate: int in range(bag.slot_count):
+		if bag.get_slot_item(candidate) == produce and bag.slot(candidate).tiers[1] > 0:
+			index = candidate
+			break
+	assert_gte(index, 0)
+	viewport.size = Vector2i(640, 360)
+	ui.open()
+	await wait_seconds(0.35)
+	ui._inspect_slot(index)
+	ui.destroy_button.pressed.emit()
+	assert_true(ui._destroy_dialog.visible)
+	assert_string_contains(ui._destroy_message.text, ItemQuality.label(ItemQuality.Tier.SILVER))
+	assert_eq(bag.get_slot_count(index), 6)
+	ui._destroy_quantity.get_line_edit().text = "2"
+	ui._destroy_confirm.pressed.emit()
+	assert_false(ui._destroy_dialog.visible)
+	assert_eq(bag.get_slot_count(index), 4)
+	assert_eq(bag.count_item(produce.item_id), 4)
+	ui.destroy_button.pressed.emit()
+	ui._destroy_all.pressed.emit()
+	ui._destroy_confirm.pressed.emit()
+	assert_true(bag.is_empty_slot(index))
+	assert_eq(bag.count_item(produce.item_id, -1), 4)
+
+func test_cancel_and_slot_changes_abort_pending_destruction() -> void:
+	ui.open()
+	await wait_seconds(0.35)
+	ui._inspect_slot(0)
+	ui.destroy_button.pressed.emit()
+	assert_true(ui._destroy_dialog.visible)
+	await _key(KEY_ESCAPE)
+	assert_false(ui._destroy_dialog.visible)
+	assert_true(ui.root.visible)
+	assert_eq(bag.count_item(&"hoe"), 1)
+	ui.destroy_button.pressed.emit()
+	assert_true(bag.move_slot(0, 1))
+	assert_false(ui._destroy_dialog.visible)
+	ui._destroy_confirm.pressed.emit()
+	assert_eq(bag.count_item(&"hoe"), 1)
+	assert_eq(bag.count_item(&"watering_can"), 1)
+
 func test_font_theme_uses_configured_font() -> void:
 	var font: FontVariation = ui.root.theme.default_font as FontVariation
 	assert_not_null(font)

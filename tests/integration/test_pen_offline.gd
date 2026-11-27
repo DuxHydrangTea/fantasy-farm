@@ -8,25 +8,29 @@ var timestamp: float
 var barn: AnimalPen
 
 func before_each() -> void:
-	timestamp = TimeManager.now()
-	clock = FarmClock.new()
-	clock.clock_source = func() -> float: return timestamp
-	clock.set_process(false)
-	add_child_autofree(clock)
 	world = WORLD.instantiate() as FarmWorld
 	for child: Node in world.get_children():
 		if String(child.name).begins_with("TreeScatter"):
 			child.free()
 	add_child_autofree(world)
 	await wait_physics_frames(2)
+	# The world initializes worker timestamps during startup.
+	timestamp = TimeManager.now()
+	clock = FarmClock.new()
+	clock.clock_source = func() -> float: return timestamp
+	add_child_autofree(clock)
+	clock.set_process(false)
 	world.farming.time_manager = clock
 	barn = world.get_node("BarnPen") as AnimalPen
 	adapter = WorldStateAdapter.new(world, SaveCatalog.new())
-	# Both days sunny; this fixture measures the base 60 units/day exactly.
+	# Measure baseline consumption over a day without weather modifiers.
+	var schedule: WeatherSchedule = world.weather.schedule
 	for seed_value: int in range(1000):
-		world.weather.schedule.seed = seed_value
-		if world.weather.schedule.weather_at(timestamp) == WeatherSchedule.Weather.SUNNY and world.weather.schedule.weather_at(timestamp + 86400) == WeatherSchedule.Weather.SUNNY:
+		schedule.seed = seed_value
+		if schedule.weather_at(timestamp) == WeatherSchedule.Weather.SUNNY and schedule.weather_at(timestamp + 86400) == WeatherSchedule.Weather.SUNNY:
 			break
+	assert_eq(schedule.weather_at(timestamp), WeatherSchedule.Weather.SUNNY)
+	assert_eq(schedule.weather_at(timestamp + 86400), WeatherSchedule.Weather.SUNNY)
 	_fill(1200)
 
 func _fill(amount: int) -> void:
@@ -45,6 +49,7 @@ func _cow(id: String, age: float = 28800.0) -> AnimalActor:
 	actor.needs.time_manager = clock
 	barn.add_child(actor)
 	actor.needs.restore_state(100, 100, timestamp)
+	actor.health.next_onset_at = timestamp + 2.0 * 86400.0
 	return actor
 
 func _capture() -> Dictionary:
@@ -62,7 +67,10 @@ func test_load_six_hours_shares_stock_and_repeated_save_load_does_not_duplicate(
 	_cow("cow_b")
 	var data: Dictionary = _capture()
 	timestamp += 21600
-	assert_true(adapter.restore(data, timestamp).ok)
+	var restored: Dictionary = adapter.restore(data, timestamp)
+	assert_true(restored.ok, str(restored))
+	if not restored.ok:
+		return
 	assert_almost_eq(_units(AnimalTrough.Kind.FOOD), 2370.0, 0.00001)
 	assert_almost_eq(_units(AnimalTrough.Kind.WATER), 2370.0, 0.00001)
 	var after: Dictionary = _capture()
@@ -116,7 +124,10 @@ func test_maturity_crossing_only_credits_adult_time() -> void:
 	_cow("calf", 0)
 	var data: Dictionary = _capture()
 	timestamp += 43200
-	assert_true(adapter.restore(data, timestamp).ok)
+	var restored: Dictionary = adapter.restore(data, timestamp)
+	assert_true(restored.ok, str(restored))
+	if not restored.ok:
+		return
 	var after: Dictionary = _capture()
 	assert_eq(barn.produce_storage.count(), 100)
 	assert_almost_eq(float(after.animals[0].production_progress), 0.0, 0.00001)
@@ -139,7 +150,10 @@ func test_fractional_consumption_survives_many_short_save_cycles() -> void:
 	_cow("cow_a")
 	var initial: Dictionary = _capture()
 	timestamp += 61
-	assert_true(adapter.restore(initial, timestamp).ok)
+	var restored: Dictionary = adapter.restore(initial, timestamp)
+	assert_true(restored.ok, str(restored))
+	if not restored.ok:
+		return
 	var first: Dictionary = _capture()
 	assert_almost_eq(_units(AnimalTrough.Kind.FOOD), 2400.0 - 61.0 / 1440.0, 0.00001)
 	assert_true(first.troughs.any(func(row: Dictionary) -> bool: return float(row.consumed_fraction) > 0.0))
@@ -159,12 +173,22 @@ func test_v17_migration_preserves_assets_and_rejects_bad_checkpoint_before_mutat
 	_cow("cow_a")
 	var data: Dictionary = _capture()
 	data.version = 17
+	data["land_columns"] = 1
+	data.erase("land_blocks")
+	data.erase("land_starting_blocks")
 	data.erase("pen_updated_at")
+	for row: Dictionary in data.animals:
+		row.erase("health")
 	for row: Dictionary in data.troughs:
 		row.erase("consumed_fraction")
 	var checked: Dictionary = SaveSchema.validate(data, adapter.catalog)
-	assert_true(checked.ok)
-	assert_eq(checked.snapshot.animals, data.animals)
+	assert_true(checked.ok, str(checked))
+	if not checked.ok:
+		return
+	var migrated_animals: Array = checked.snapshot.animals.duplicate(true)
+	for row: Dictionary in migrated_animals:
+		assert_true(row.erase("health"))
+	assert_eq(migrated_animals, data.animals)
 	assert_eq(checked.snapshot.coins, data.coins)
 	assert_false(data.has("pen_updated_at"))
 	assert_true(adapter.restore(data, timestamp).ok)
@@ -191,7 +215,8 @@ func test_all_seven_adult_species_produce_24_hours_and_use_60_units_each() -> vo
 					initial_food += 1200
 				else:
 					initial_water += 1200
-		for definition: AnimalDefinition in adapter.catalog.animals.values():
+		for id: String in ["chicken", "cow", "sheep", "duck", "goose", "pig", "horse"]:
+			var definition: AnimalDefinition = adapter.catalog.animals[id]
 			if definition.species not in (pen as AnimalPen).accepted_species:
 				continue
 			var actor: AnimalActor = ACTOR.instantiate() as AnimalActor
@@ -203,6 +228,7 @@ func test_all_seven_adult_species_produce_24_hours_and_use_60_units_each() -> vo
 			actor.needs.time_manager = clock
 			actor.pen.add_child(actor)
 			actor.needs.restore_state(100, 100, timestamp)
+			actor.health.next_onset_at = timestamp + 2.0 * 86400.0
 	timestamp += 86400
 	clock.refresh()
 	var after: Dictionary = _capture()

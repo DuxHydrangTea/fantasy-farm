@@ -211,7 +211,7 @@ func _prepare_matrix(large: bool) -> void:
 		return
 	assert_true(world.tree_plot_upgrades.state.restore({"fruit": TreePlotUpgradeState.MAX_LEVEL, "timber": 1}))
 	for column: int in range(TreePlotUpgradeState.MAX_LEVEL):
-		for row: int in range(TreePlotUpgradeState.SLOTS_PER_LEVEL):
+		for row: int in range(TreePlantation.row_count(TreeDefinition.Kind.FRUIT)):
 			var cell: Vector2i = Vector2i(12 + column * 3, 61 + row * 3)
 			assert_true(TreePlantation.valid_cell(cell, TreeDefinition.Kind.FRUIT))
 			if world.trees.trees.has(cell):
@@ -236,7 +236,7 @@ func _prepare_matrix(large: bool) -> void:
 	for row: Dictionary in soil:
 		var cell: Vector2i = Vector2i(int(row.cell[0]), int(row.cell[1]))
 		world.farming.restore_crop(cell, SEED.crop as CropDefinition, now - 10, now + 50, 0.2, now)
-	assert_eq(world.trees.trees.size(), TreePlotUpgradeState.MAX_LEVEL * TreePlotUpgradeState.SLOTS_PER_LEVEL)
+	assert_eq(world.trees.trees.size(), world.tree_plot_upgrades.state.capacity(TreeDefinition.Kind.FRUIT))
 	assert_eq(world.farming.crop_cells().size(), 192)
 
 func _phase(phase: String, large: bool, hours: int) -> void:

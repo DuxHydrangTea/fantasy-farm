@@ -75,24 +75,26 @@ func refresh() -> void:
 	var service: TreePlotUpgradeService = board.world.tree_plot_upgrades
 	_offer = service.quote(board.kind)
 	var capacity: int = service.state.capacity(board.kind)
+	var rows: int = TreePlantation.row_count(board.kind)
+	var max_capacity: int = rows * TreePlotUpgradeState.MAX_LEVEL
 	var planted: int = 0
 	for tree: PerennialTree in board.world.trees.trees.values():
 		if tree.definition.kind == board.kind:
 			planted += 1
 	heading.text = tr("Fruit tree plots") if board.kind == TreeDefinition.Kind.FRUIT else tr("Timber tree plots")
 	balance_label.text = _coins(customer.wallet.balance)
-	overview.text = tr("Unlocked: {capacity}/153 · Planted: {planted} · Free: {free}").format({"capacity": capacity, "planted": planted, "free": maxi(0, capacity - planted)})
-	(%UnlockedValue as Label).text = "%d / 153" % capacity
+	overview.text = tr("Unlocked: {capacity}/{maximum} · Planted: {planted} · Free: {free}").format({"capacity": capacity, "maximum": max_capacity, "planted": planted, "free": maxi(0, capacity - planted)})
+	(%UnlockedValue as Label).text = "%d / %d" % [capacity, max_capacity]
 	(%PlantedValue as Label).text = str(planted)
 	(%FreeValue as Label).text = str(maxi(0, capacity - planted))
 	plot_preview.capacity = capacity
 	plot_preview.queue_redraw()
 	var maximum: bool = service.state.level(board.kind) == TreePlotUpgradeState.MAX_LEVEL
-	(%NextCapacity as Label).text = tr("Maximum capacity reached: 153 tree plots.") if maximum else "%d → %d" % [capacity, capacity + 9]
+	(%NextCapacity as Label).text = tr("Maximum capacity reached: {capacity} tree plots.").format({"capacity": max_capacity}) if maximum else "%d → %d" % [capacity, int(_offer.get("next_capacity", capacity + rows))]
 	(%Cost as Label).text = "—" if maximum else _coins(int(_offer.get("price", 0)))
-	information.text = tr("Unlock one column of 9 plots.")
+	information.text = tr("Unlock one column of {count} plots.").format({"count": rows})
 	upgrade_button.disabled = not bool(_offer.ok) or Time.get_ticks_msec() < _cooldown_until
-	upgrade_button.text = tr("Maximum level") if maximum else tr("Unlock 9 plots")
+	upgrade_button.text = tr("Maximum level") if maximum else tr("Unlock {count} plots").format({"count": rows})
 	if not _offer.ok and not maximum:
 		information.text += "\n" + tr(str(_offer.get("error", "")))
 	upgrade_button.tooltip_text = information.text

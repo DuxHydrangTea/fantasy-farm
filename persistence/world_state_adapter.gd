@@ -388,7 +388,10 @@ func _restore_checkpoint(data: Dictionary, now: float) -> Dictionary:
 		garden.add_starter_flowers(maxf(now, data.saved_at))
 	farm.fertility.layout_version = int(data.fertile_layout_version)
 	(world.get_node("FertileSoil") as FertileSoilOverlay).queue_redraw()
-	farm.restore_soil(data.soil)
+	var planted_cells: Dictionary[Vector2i, bool] = {}
+	for row: Dictionary in data.crops:
+		planted_cells[_cell(row.cell)] = true
+	farm.restore_soil(data.soil, planted_cells)
 	world.weather.advance(float(data.saved_at))
 	for row: Dictionary in data.crops:
 		farm.restore_crop(_cell(row.cell), catalog.crops[row.crop], row.planted_at, row.matures_at, row.progress, float(data.saved_at), bool(row.fertilized), float(row.pollination_reduction), bool(row.watered), bool(row.root_boost), row.conditions)

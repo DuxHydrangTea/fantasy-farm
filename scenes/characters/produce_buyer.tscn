@@ -11,10 +11,11 @@
 [sub_resource type="RectangleShape2D" id="Trunk"]
 size = Vector2(12, 8)
 
-[node name="ProduceBuyer" type="StaticBody2D" unique_id=1281232383 node_paths=PackedStringArray("menu", "bubble", "bubble_text", "prompt", "bubble_timer")]
+[node name="ProduceBuyer" type="CharacterBody2D" unique_id=1281232383 node_paths=PackedStringArray("menu", "bubble", "bubble_text", "prompt", "bubble_timer")]
 texture_filter = 1
-collision_mask = 0
+collision_mask = 17
 script = ExtResource("1_6cpxk")
+chatter_role = &"buyer"
 menu = NodePath("ProduceSalesUI")
 bubble = NodePath("Bubble")
 bubble_text = NodePath("Bubble/Text")

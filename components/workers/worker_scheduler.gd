@@ -154,9 +154,10 @@ func _assign_task(team: WorkerService, row: Dictionary, actor: WorkerActor, offl
 		chosen["duration"] = team.upgrades.duration(actor.definition.work_seconds, String(chosen.kind))
 		chosen["base_point"] = chosen.point.duplicate()
 		chosen["attempt"] = 0
-		chosen["work_at"] = team.simulated_at + WorkerRole.point(row.position).distance_to(WorkerRole.point(chosen.point)) / actor.movement.speed + actor.movement.speed / actor.movement.acceleration
+		var travel_speed: float = minf(actor.definition.move_speed, NpcAmbientBehaviour.WALK_SPEED) if chosen.kind == "patrol" else actor.definition.move_speed
+		chosen["work_at"] = team.simulated_at + WorkerRole.point(row.position).distance_to(WorkerRole.point(chosen.point)) / travel_speed + travel_speed / actor.movement.acceleration
 		chosen["finish_at"] = chosen.work_at + team.task_duration(chosen, actor)
-		if chosen.kind == "patrol":
+		if chosen.kind == "patrol" and offline:
 			chosen.finish_at = maxf(float(chosen.finish_at), minf(team.simulated_at + 60.0, wake))
 		row.task = chosen
 	else:

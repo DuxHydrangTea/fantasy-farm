@@ -1,7 +1,7 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://bfte4fof62h3a"]
 
-[ext_resource type="Texture2D" path="res://assets/Tiles/Grass/Trial/grass_ground_5_variants.png" id="1_jfrg4"]
-[ext_resource type="Texture2D" path="res://assets/Tiles/Grass/Raised_Grass_Organic_Turf.png" id="2_qdrbx"]
+[ext_resource type="Texture2D" uid="uid://c7dha3qrd6xo3" path="res://assets/Tiles/Grass/Trial/grass_ground_5_variants.png" id="1_jfrg4"]
+[ext_resource type="Texture2D" uid="uid://cpop0aqw2gpp1" path="res://assets/Tiles/Grass/Raised_Grass_Organic_Turf.png" id="2_qdrbx"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vgvj6"]
 texture = ExtResource("1_jfrg4")

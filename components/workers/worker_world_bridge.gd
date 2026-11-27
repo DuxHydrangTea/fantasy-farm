@@ -4,9 +4,9 @@ extends RefCounted
 ## Nhiệm vụ lưu dữ liệu nguyên thủy; bridge tra node và thực hiện thay đổi khi đến thời điểm.
 
 signal action_presented(kind: StringName, point: Vector2)
-const STROLL_ATTEMPTS: int = 2
-const STROLL_MIN_DISTANCE: float = 48.0
-const STROLL_MAX_DISTANCE: float = 128.0
+const STROLL_ATTEMPTS: int = 6
+const STROLL_MIN_DISTANCE: float = 16.0
+const STROLL_MAX_DISTANCE: float = 80.0
 const CROP_CACHE_LIFETIME: float = 5.0
 const ANIMAL_MEDICINE: ItemDefinition = preload("res://items/boosters/animal_medicine.tres")
 const PESTICIDE: ItemDefinition = preload("res://items/boosters/pesticide.tres")
@@ -575,12 +575,18 @@ func world_stroll_point(row: Dictionary, actor: WorkerActor) -> Vector2:
 	if bounds.size.x <= 0.0 or bounds.size.y <= 0.0:
 		return Vector2.INF
 	var origin: Vector2 = WorkerRole.point(row.position)
+	var stroll_home: Vector2 = origin
+	var radius: float = STROLL_MAX_DISTANCE
+	if actor.ambient != null:
+		actor.ambient.ensure_home()
+		stroll_home = actor.ambient.home
+		radius = actor.ambient.roam_radius
 	stroll_rng.seed = hash("%s|%.3f|%.3f" % [String(row.id), origin.x, origin.y])
 	var now: float = world.farming.time_manager.now()
 	for attempt: int in range(STROLL_ATTEMPTS):
-		var center: Vector2 = Vector2(clampf(origin.x, bounds.position.x, bounds.end.x), clampf(origin.y, bounds.position.y, bounds.end.y))
+		var center: Vector2 = Vector2(clampf(stroll_home.x, bounds.position.x, bounds.end.x), clampf(stroll_home.y, bounds.position.y, bounds.end.y))
 		var angle: float = stroll_rng.randf_range(0.0, TAU)
-		var point: Vector2 = center + Vector2.from_angle(angle) * stroll_rng.randf_range(STROLL_MIN_DISTANCE, STROLL_MAX_DISTANCE)
+		var point: Vector2 = center + Vector2.from_angle(angle) * stroll_rng.randf_range(STROLL_MIN_DISTANCE, radius)
 		point = Vector2(clampf(point.x, bounds.position.x, bounds.end.x), clampf(point.y, bounds.position.y, bounds.end.y))
 		if actor.global_position.distance_to(point) < STROLL_MIN_DISTANCE:
 			continue

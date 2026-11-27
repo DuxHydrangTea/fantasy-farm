@@ -1,6 +1,6 @@
 # P2 farm atmosphere
 
-Day birds, night crickets, rain and three original quiet music loops. WeatherEffects retains the existing wind loop so wind is never doubled. Environment uses Ambience; scores use the independent Music bus.
+Day birds, rain and three original quiet music loops. WeatherEffects retains the existing wind loop so wind is never doubled. Environment uses Ambience; scores use the independent Music bus.
 
 Recordings: Joseph SARDIN / BigSoundBank, CC0-1.0. Exact source URLs, source/output hashes, processing and peak levels: manifest.json. Original scores and rendered music are project assets with no third-party samples. License: https://creativecommons.org/publicdomain/zero/1.0/legalcode
 

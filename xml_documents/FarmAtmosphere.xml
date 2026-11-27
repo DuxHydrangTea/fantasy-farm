@@ -21,7 +21,7 @@
 			<param index="1" name="weather" type="int" />
 			<param index="2" name="strength" type="float" />
 			<description>
-				Tính mức mục tiêu cho chim, dế và mưa theo giờ, thời tiết và cường độ.
+				Tính mức mục tiêu cho tiếng chim và mưa theo giờ, thời tiết và cường độ.
 			</description>
 		</method>
 		<method name="_ready">
@@ -100,7 +100,7 @@
 		</member>
 	</members>
 	<constants>
-		<constant name="CATALOG" value="{&amp;&quot;birds_day&quot;: &lt;Object&gt;, &amp;&quot;crickets_night&quot;: &lt;Object&gt;, &amp;&quot;music_day&quot;: &lt;Object&gt;, &amp;&quot;music_night&quot;: &lt;Object&gt;, &amp;&quot;music_twilight&quot;: &lt;Object&gt;, &amp;&quot;rain_loop&quot;: &lt;Object&gt;}">
+		<constant name="CATALOG" value="{&amp;&quot;birds_day&quot;: &lt;Object&gt;, &amp;&quot;music_day&quot;: &lt;Object&gt;, &amp;&quot;music_night&quot;: &lt;Object&gt;, &amp;&quot;music_twilight&quot;: &lt;Object&gt;, &amp;&quot;rain_loop&quot;: &lt;Object&gt;}">
 			Các bản nhạc và loop môi trường.
 		</constant>
 		<constant name="ENV_FADE" value="3.0">

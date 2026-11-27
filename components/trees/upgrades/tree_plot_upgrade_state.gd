@@ -1,7 +1,7 @@
 class_name TreePlotUpgradeState
 extends RefCounted
 ## Lưu cấp mở rộng riêng cho khu cây ăn quả và cây lấy gỗ.
-## Cấp quyết định số cột được dùng và sức chứa, mỗi cấp thêm chín ô.
+## Mỗi cấp mở thêm một cột với số hàng của khu tương ứng.
 
 ## Signal do nơi điều phối phát khi cấp của một loại thay đổi.
 signal changed(kind: TreeDefinition.Kind)
@@ -9,8 +9,6 @@ signal changed(kind: TreeDefinition.Kind)
 const CATALOG: TreePlotUpgradeCatalog = preload("res://resources/trees/plot_upgrades.tres")
 ## Cấp mở rộng tối đa.
 const MAX_LEVEL: int = 17
-## Số ô được mở ở mỗi cấp.
-const SLOTS_PER_LEVEL: int = 9
 var _levels: Dictionary = fresh()
 var _busy: bool = false
 
@@ -65,7 +63,7 @@ func level(kind: TreeDefinition.Kind) -> int:
 
 ## Tính số ô được mở từ cấp hiện tại.
 func capacity(kind: TreeDefinition.Kind) -> int:
-	return level(kind) * SLOTS_PER_LEVEL
+	return level(kind) * TreePlantation.row_count(kind)
 
 ## Tạo bản sao sâu của cấp hai khu để lưu.
 func capture() -> Dictionary:

@@ -2,6 +2,7 @@ extends GutTest
 const WORLD: PackedScene = preload("res://world/main_world.tscn")
 const SEED: ItemDefinition = preload("res://items/seeds/carrot_seed.tres")
 const FIXED: float = 1793155000.0
+const CROP_CELL: Vector2i = Vector2i(54, 25)
 class MemoryRepository extends SaveRepository:
 	var snapshot: Dictionary = {}
 	func read_profile(_id: String) -> Dictionary:
@@ -29,8 +30,9 @@ func before_each() -> void:
 	world.process_mode = Node.PROCESS_MODE_DISABLED
 	add_child_autofree(world)
 	world.land.state.restore_blocks(12, 4)
-	world.farming.restore_soil([{"cell": [48, 30], "state": 1}])
-	world.farming.restore_crop(Vector2i(48, 30), SEED.crop as CropDefinition, FIXED - 10, FIXED + 50, 0.1, FIXED)
+	world.farming.restore_soil([{"cell": [CROP_CELL.x, CROP_CELL.y], "state": FarmingController.Soil.DRY}])
+	assert_eq(world.farming.get_soil_state(CROP_CELL), FarmingController.Soil.DRY)
+	world.farming.restore_crop(CROP_CELL, SEED.crop as CropDefinition, FIXED - 10, FIXED + 50, 0.1, FIXED)
 	var adapter: WorldStateAdapter = WorldStateAdapter.new(world, SaveCatalog.new())
 	backend = MemoryRepository.new()
 	backend.snapshot = adapter.capture("offline_test", 1, FIXED)
@@ -51,7 +53,7 @@ func test_disabled_offline_resumes_exact_checkpoint_and_does_not_replay_workers(
 	assert_true(result.ok, str(result))
 	assert_eq(TimeManager.now(), FIXED)
 	assert_eq(world.workers.simulated_at, FIXED)
-	assert_almost_eq(world.farming.get_crop(Vector2i(48, 30)).progress, float(backend.snapshot.crops[0].progress), 0.00001)
+	assert_almost_eq(world.farming.get_crop(CROP_CELL).progress, float(backend.snapshot.crops[0].progress), 0.00001)
 	assert_eq(world.player.wallet.balance, int(backend.snapshot.coins))
 	assert_true((await manager.save_game()).ok)
 	assert_true(backend.snapshot.has("wall_saved_at"))
@@ -63,7 +65,26 @@ func test_optional_offline_reenable_uses_only_time_since_last_real_save() -> voi
 	var result: Dictionary = await manager.bind_world(world, backend, "offline_test")
 	assert_true(result.ok, str(result))
 	assert_between(TimeManager.now() - FIXED, 9.0, 13.0, "Skipped days must not be granted retroactively")
-	assert_lt(world.farming.get_crop(Vector2i(48, 30)).progress, 0.8)
+	assert_lt(world.farming.get_crop(CROP_CELL).progress, 0.8)
+
+func test_saved_crop_on_new_overlay_survives_load_save_and_reload() -> void:
+	var farmland: TileMapLayer = world.farming.farmland
+	var overlay: TileMapLayer = TileMapLayer.new()
+	overlay.tile_set = farmland.tile_set.duplicate(true)
+	overlay.transform = farmland.transform
+	farmland.get_parent().add_child(overlay)
+	overlay.set_cell(CROP_CELL, farmland.get_cell_source_id(CROP_CELL), farmland.get_cell_atlas_coords(CROP_CELL))
+	overlay.get_cell_tile_data(CROP_CELL).set_custom_data("blocks_farming", true)
+	assert_true(world.farming.is_farming_blocked_by_overlay(CROP_CELL))
+
+	var loaded: Dictionary = await manager.bind_world(world, backend, "offline_test")
+	assert_true(loaded.ok, str(loaded))
+	assert_ne(world.farming.get_soil_state(CROP_CELL), FarmingController.Soil.UNTILLED)
+	var saved: Dictionary = await manager.save_game()
+	assert_true(saved.ok, str(saved))
+	var reloaded: Dictionary = await manager.load_game()
+	assert_true(reloaded.ok, str(reloaded))
+	assert_not_null(world.farming.get_crop(CROP_CELL))
 
 func test_session_clock_preserves_online_progress_and_ignores_a_long_stall() -> void:
 	var clock: FarmClock = FarmClock.new()

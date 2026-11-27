@@ -40,10 +40,10 @@ func test_tree_upgrade_updates_preview_and_only_the_selected_region() -> void:
 	var balance: int = fixture.world.player.wallet.balance
 	var price: int = int(menu._offer.price)
 	var timber: int = fixture.world.tree_plot_upgrades.state.capacity(TreeDefinition.Kind.TIMBER)
-	assert_eq(menu.plot_preview.capacity, 27)
+	assert_eq(menu.plot_preview.capacity, 30)
 	assert_eq((menu.get_node("%PlantedValue") as Label).text, "18")
 	menu._purchase()
-	assert_eq(menu.plot_preview.capacity, 36)
+	assert_eq(menu.plot_preview.capacity, 40)
 	assert_eq(fixture.world.player.wallet.balance, balance - price)
 	assert_eq(fixture.world.tree_plot_upgrades.state.capacity(TreeDefinition.Kind.TIMBER), timber)
 	menu._purchase()
@@ -60,7 +60,7 @@ func test_maximum_plot_capacity_disables_upgrade_without_charging_again() -> voi
 		assert_true(offered.ok)
 		assert_true(service.purchase(TreeDefinition.Kind.FRUIT, int(offered.level), int(offered.price)).ok)
 	var menu: TreePlotMenu = fixture.open_tree()
-	assert_eq(menu.plot_preview.capacity, 153)
+	assert_eq(menu.plot_preview.capacity, 170)
 	assert_true(menu.upgrade_button.disabled)
 	var balance: int = fixture.world.player.wallet.balance
 	menu._purchase()

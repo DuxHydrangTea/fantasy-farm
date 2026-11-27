@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://ccnt857cauuqr"]
 
-[ext_resource type="Texture2D" path="res://assets/Animals/Squirrel/squirrel.png" id="1_sheet"]
+[ext_resource type="Texture2D" uid="uid://dcqkr2cwhjxn5" path="res://assets/Animals/Squirrel/squirrel.png" id="1_sheet"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_idle_0"]
 atlas = ExtResource("1_sheet")
@@ -56,24 +56,52 @@ region = Rect2(240, 0, 20, 20)
 
 [resource]
 animations = [{
-"frames": [{"duration": 1.0, "texture": SubResource("AtlasTexture_idle_0")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_idle_1")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_idle_2")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_idle_3")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_idle_4")}],
-"loop": true,
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_4")
+}],
+"loop": 1,
 "name": &"idle",
 "speed": 4.0
 }, {
-"frames": [{"duration": 1.0, "texture": SubResource("AtlasTexture_walk_1")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_walk_2")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_walk_3")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_walk_4")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_walk_5")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_walk_6")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_walk_7")},
-{"duration": 1.0, "texture": SubResource("AtlasTexture_walk_8")}],
-"loop": true,
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_8")
+}],
+"loop": 1,
 "name": &"walk",
 "speed": 14.0
 }]

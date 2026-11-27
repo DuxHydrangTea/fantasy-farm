@@ -39,9 +39,11 @@ func quote(kind: TreeDefinition.Kind) -> Dictionary:
 	if not catalog.valid() or kind not in [TreeDefinition.Kind.FRUIT, TreeDefinition.Kind.TIMBER] or not is_instance_valid(world) or not world.is_inside_tree() or not is_instance_valid(wallet):
 		return _failure("unavailable", "Tree plot upgrades are unavailable.")
 	var current: int = state.level(kind)
-	var offer: Dictionary = {"ok":true, "kind":kind, "level":current, "capacity":state.capacity(kind), "next_capacity":(current + 1) * 9, "price":catalog.price(kind, current)}
+	var rows: int = TreePlantation.row_count(kind)
+	var maximum: int = TreePlotUpgradeState.MAX_LEVEL
+	var offer: Dictionary = {"ok":true, "kind":kind, "level":current, "capacity":state.capacity(kind), "next_capacity":mini(current + 1, maximum) * rows, "price":catalog.price(kind, current)}
 	if current >= TreePlotUpgradeState.MAX_LEVEL:
-		return _failure("max_level", "Maximum capacity reached: 153 tree plots.", offer)
+		return _failure("max_level", "Maximum level", offer)
 	if state.is_busy() or (world.pen_upgrades != null and world.pen_upgrades.state.is_busy()) or (world.trees != null and world.trees.is_busy()) or (world.tool_upgrade_state != null and world.tool_upgrade_state.is_busy()) or (world.storages != null and world.storages.busy) or world.wood_market.busy or (world.workers != null and world.workers.busy):
 		return _failure("busy", "A trade is in progress.", offer)
 	if not profile_ready:

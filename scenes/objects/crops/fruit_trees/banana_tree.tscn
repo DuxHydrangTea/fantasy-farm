@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/Trees/FruitTrees64x80/banana.png" id="1_tree"]
+[ext_resource type="Texture2D" path="res://assets/Trees/Shadows/Variants64x80/brown_palm_shadow.png" id="ground_shadow"]
+
+[node name="BananaTree" type="Node2D"]
+texture_filter = 1
+metadata/object_id = "banana_tree"
+metadata/object_kind = "fruit_tree"
+metadata/source_visual = "res://assets/Trees/FruitTrees64x80/banana.png"
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -37)
+texture = ExtResource("1_tree")
+
+[node name="GroundShadow" type="Sprite2D" parent="." unique_id=31076645]
+z_index = -1
+position = Vector2(0, -4)
+texture = ExtResource("ground_shadow")

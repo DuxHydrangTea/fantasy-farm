@@ -30,6 +30,19 @@ var inspected_index: int = 0
 var _wallet: WalletComponent
 var _moving_from: int = -1
 var _assigning_hotbar: bool = false
+var destroy_button: Button
+var _destroy_dialog: Control
+var _destroy_panel: PanelContainer
+var _destroy_title: Label
+var _destroy_message: Label
+var _destroy_quantity_row: HBoxContainer
+var _destroy_quantity_label: Label
+var _destroy_quantity: SpinBox
+var _destroy_all: Button
+var _destroy_confirm: Button
+var _destroy_cancel: Button
+var _destroy_slot: int = -1
+var _destroy_stack: Dictionary = {}
 var _slide: Node
 var _closing: bool = false
 var search: LineEdit
@@ -42,6 +55,7 @@ func _ready() -> void:
 	root.hide()
 	UIScaleComponent.attach(self, root)
 	_build_filters()
+	_build_destroy_controls()
 	_slide = preload("res://components/modal_slide.gd").new()
 	add_child(_slide)
 	_slide.configure(self, ^"offset:y", root)
@@ -67,6 +81,7 @@ func _fit_panel() -> void:
 	var compact: bool = touch or view.x < 800.0 or view.y < 500.0
 	var width: float = minf(1040.0, view.x - 32.0)
 	panel.custom_minimum_size = Vector2(width, minf(600.0, view.y - (16.0 if compact else 24.0)))
+	_destroy_panel.custom_minimum_size.x = clampf(view.x - 32.0, 0.0, 360.0)
 	(panel.get_child(0) as VBoxContainer).add_theme_constant_override("separation", 4 if compact else 12)
 	_sidebar.add_theme_constant_override("separation", 4 if compact else 8)
 	_actions.vertical = not compact
@@ -84,7 +99,7 @@ func _fit_panel() -> void:
 	item_name.add_theme_font_size_override("font_size", 20 if compact else 24)
 	for label: Label in quality_panel.find_children("*", "Label"):
 		label.add_theme_font_size_override("font_size", 16 if compact else 18)
-	for button: Button in [move_button, assign_button]:
+	for button: Button in [move_button, assign_button, destroy_button]:
 		button.add_theme_font_size_override("font_size", 16 if compact else 18)
 	touch_mode_button.visible = touch
 	_hint.visible = not compact
@@ -134,6 +149,7 @@ func open() -> void:
 ## Chạy hoạt ảnh đóng rồi cập nhật trạng thái túi.
 func close() -> void:
 	if selection.inventory_open and not _closing:
+		_cancel_destroy()
 		_closing = true
 		_slide.leave(func() -> void: selection.set_inventory_open(false))
 
@@ -148,6 +164,7 @@ func _on_visibility_changed(value: bool) -> void:
 		_fit_panel()
 		_slide.enter()
 	else:
+		_cancel_destroy()
 		_slide.stop()
 	_refresh()
 
@@ -165,6 +182,8 @@ func _inspect_slot(index: int) -> void:
 	_refresh()
 
 func _refresh() -> void:
+	if _destroy_slot >= 0 and selection.inventory.slot(_destroy_slot) != _destroy_stack:
+		_cancel_destroy()
 	_sync_slots()
 	var used: int = 0
 	for button: InventorySlot in buttons:
@@ -248,6 +267,126 @@ func _refresh_actions(compact: bool) -> void:
 	assign_button.text = tr("Cancel" if compact else "Cancel move") if _assigning_hotbar else tr("Hotbar" if compact else "Assign to hotbar")
 	assign_button.disabled = selection.inventory.is_empty_slot(inspected_index) and not _assigning_hotbar
 	assign_button.tooltip_text = tr("Assign to hotbar")
+	destroy_button.text = tr("Delete" if compact else "Destroy item")
+	destroy_button.tooltip_text = tr("Destroy item")
+	destroy_button.disabled = _moving_from >= 0 or selection.inventory.is_empty_slot(inspected_index)
+
+func _build_destroy_controls() -> void:
+	destroy_button = Button.new()
+	destroy_button.name = "DestroyButton"
+	destroy_button.custom_minimum_size.y = 48.0
+	destroy_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	destroy_button.focus_mode = Control.FOCUS_NONE
+	destroy_button.pressed.connect(_open_destroy)
+	_actions.add_child(destroy_button)
+
+	_destroy_dialog = Control.new()
+	_destroy_dialog.name = "DestroyConfirmation"
+	_destroy_dialog.hide()
+	root.add_child(_destroy_dialog)
+	_destroy_dialog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var shade: ColorRect = ColorRect.new()
+	shade.color = Color(0.12, 0.08, 0.05, 0.34)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_destroy_dialog.add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var center: CenterContainer = CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_destroy_dialog.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_destroy_panel = PanelContainer.new()
+	_destroy_panel.name = "ConfirmPanel"
+	center.add_child(_destroy_panel)
+
+	var content: VBoxContainer = VBoxContainer.new()
+	content.add_theme_constant_override("separation", 12)
+	_destroy_panel.add_child(content)
+	_destroy_title = Label.new()
+	_destroy_title.add_theme_font_size_override("font_size", 24)
+	content.add_child(_destroy_title)
+	_destroy_message = Label.new()
+	_destroy_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(_destroy_message)
+	_destroy_quantity_label = Label.new()
+	content.add_child(_destroy_quantity_label)
+	_destroy_quantity_row = HBoxContainer.new()
+	content.add_child(_destroy_quantity_row)
+	_destroy_quantity = SpinBox.new()
+	_destroy_quantity.min_value = 1.0
+	_destroy_quantity.rounded = true
+	_destroy_quantity.custom_minimum_size.y = 48.0
+	_destroy_quantity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_destroy_quantity_row.add_child(_destroy_quantity)
+	_destroy_all = Button.new()
+	_destroy_all.custom_minimum_size = Vector2(48.0, 48.0)
+	_destroy_all.pressed.connect(_select_full_destroy_amount)
+	_destroy_quantity_row.add_child(_destroy_all)
+	var actions: HBoxContainer = HBoxContainer.new()
+	actions.alignment = BoxContainer.ALIGNMENT_END
+	actions.add_theme_constant_override("separation", 8)
+	content.add_child(actions)
+	_destroy_cancel = Button.new()
+	_destroy_cancel.custom_minimum_size = Vector2(80.0, 48.0)
+	_destroy_cancel.pressed.connect(_cancel_destroy)
+	actions.add_child(_destroy_cancel)
+	_destroy_confirm = Button.new()
+	_destroy_confirm.custom_minimum_size = Vector2(96.0, 48.0)
+	_destroy_confirm.theme_type_variation = &"PrimaryAction"
+	_destroy_confirm.pressed.connect(_confirm_destroy)
+	actions.add_child(_destroy_confirm)
+
+func _open_destroy() -> void:
+	if not selection.inventory_open or _closing or destroy_button.disabled or _destroy_dialog.visible:
+		return
+	var stack: Dictionary = selection.inventory.slot(inspected_index)
+	if stack.item == null:
+		return
+	_destroy_slot = inspected_index
+	_destroy_stack = stack
+	_destroy_quantity.max_value = int(stack.count)
+	_destroy_quantity.value = 1.0
+	_destroy_quantity_label.visible = stack.count > 1
+	_destroy_quantity_row.visible = stack.count > 1
+	_refresh_destroy_dialog()
+	var focus_order: Array[Control] = [_destroy_cancel, _destroy_confirm]
+	if _destroy_quantity_row.visible:
+		focus_order.append_array([_destroy_quantity.get_line_edit(), _destroy_all])
+	for i: int in range(focus_order.size()):
+		var control: Control = focus_order[i]
+		control.focus_next = control.get_path_to(focus_order[posmod(i + 1, focus_order.size())])
+		control.focus_previous = control.get_path_to(focus_order[posmod(i - 1, focus_order.size())])
+	_destroy_dialog.show()
+	_destroy_cancel.grab_focus()
+
+func _refresh_destroy_dialog() -> void:
+	_destroy_title.text = tr("Destroy item")
+	_destroy_confirm.text = tr("Destroy")
+	_destroy_cancel.text = tr("Cancel")
+	_destroy_quantity_label.text = tr("Quantity")
+	_destroy_all.text = tr("All")
+	_destroy_message.text = tr("Permanently destroy {item}?").format({
+		"item": ItemQuality.item_name(_destroy_stack.item, _destroy_stack.tiers),
+	})
+
+func _select_full_destroy_amount() -> void:
+	_destroy_quantity.value = _destroy_quantity.max_value
+	_destroy_quantity.get_line_edit().text = str(int(_destroy_quantity.value))
+
+func _confirm_destroy() -> void:
+	if _destroy_slot < 0:
+		return
+	_destroy_quantity.apply()
+	var amount: int = int(_destroy_quantity.value)
+	var index: int = _destroy_slot
+	var stack: Dictionary = _destroy_stack
+	_cancel_destroy()
+	if selection.inventory_open and selection.inventory.slot(index) == stack:
+		selection.inventory.remove_from_slot(index, amount, true, ItemQuality.stack_tier(stack.tiers))
+
+func _cancel_destroy() -> void:
+	_destroy_slot = -1
+	_destroy_stack = {}
+	_destroy_dialog.hide()
 
 func _slot_before(a: InventorySlot, b: InventorySlot) -> bool:
 	if a.slot_index < selection.HOTBAR_SIZE or b.slot_index < selection.HOTBAR_SIZE:
@@ -291,6 +430,11 @@ func _input(event: InputEvent) -> void:
 		return
 	if not event.is_pressed() or event.is_echo():
 		return
+	if _destroy_dialog.visible:
+		if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"toggle_inventory") and not _destroy_quantity.get_line_edit().has_focus():
+			_cancel_destroy()
+			get_viewport().set_input_as_handled()
+		return
 	if selection.inventory_open and search.has_focus() and event is InputEventKey:
 		var code: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
 		if code >= KEY_SPACE and code <= KEY_ASCIITILDE:
@@ -314,6 +458,8 @@ func _input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_refresh()
+		if _destroy_slot >= 0:
+			_refresh_destroy_dialog()
 		if _wallet != null:
 			_refresh_wallet(_wallet.balance)
 

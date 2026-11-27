@@ -9,6 +9,7 @@ size = Vector2(10, 4)
 
 [node name="ChefChloe" type="CharacterBody2D" unique_id=81119749]
 texture_filter = 1
+collision_mask = 17
 script = ExtResource("chef_script")
 metadata/object_kind = "chef_chloe"
 metadata/source_visual = "res://sprite_frames/character/chef_chloe_frames.tres"
@@ -22,4 +23,4 @@ autoplay = "idle_down"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1286044299]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_556rh")
-disabled = true
+disabled = false

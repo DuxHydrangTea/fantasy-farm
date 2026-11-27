@@ -82,12 +82,12 @@ func test_tree_plant_menu_uses_64x80_tree_sprites_and_plants_directly() -> void:
 	var timber_cell: Vector2i = _unlocked_cell(TreeDefinition.Kind.TIMBER, 0)
 	var menu: TreePlantMenu = world.tree_plant_menu
 
-	# Test FRUIT menu: 4 cards, 64x80 sprite slots.
+	# Test FRUIT menu: 12 cards, 64x80 sprite slots.
 	world.player.global_position = world.trees.point_for(fruit_cell) + Vector2(24, 0)
 	await get_tree().physics_frame
 	assert_true(menu.open_plot(fruit_cell, TreeDefinition.Kind.FRUIT))
 	assert_true(menu.is_open)
-	assert_eq(menu.grid.get_child_count(), 4)
+	assert_eq(menu.grid.get_child_count(), 12)
 	for card: Button in menu.grid.get_children():
 		var sprite: TextureRect = card.find_child("TreeSprite", true, false) as TextureRect
 		assert_not_null(sprite)

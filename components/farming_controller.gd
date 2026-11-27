@@ -226,7 +226,7 @@ func can_restore_soil() -> bool:
 	return _valid_terrain(dry_soil, dry_terrain_set, dry_terrain) and _valid_terrain(wet_soil, wet_terrain_set, wet_terrain)
 
 ## Xóa trạng thái cây và lịch cũ, sau đó khôi phục dữ liệu đất.
-func restore_soil(records: Array) -> void:
+func restore_soil(records: Array, planted_cells: Dictionary[Vector2i, bool] = {}) -> void:
 	# Retiring visuals have already left the logical crop dictionary.
 	for child: Node in get_parent().get_children():
 		if child is Crop and child.is_retiring():
@@ -245,7 +245,8 @@ func restore_soil(records: Array) -> void:
 	var wet: Array[Vector2i] = []
 	for record: Dictionary in records:
 		var cell: Vector2i = Vector2i(int(record.cell[0]), int(record.cell[1]))
-		if is_farming_blocked_by_overlay(cell):
+		# Keep soil for crops planted before a map update blocked the plot.
+		if not planted_cells.has(cell) and is_farming_blocked_by_overlay(cell):
 			continue
 		dry.append(_layer_cell(dry_soil, cell))
 		if int(record.state) == Soil.WET:

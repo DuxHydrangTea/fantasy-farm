@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/Icons/fruit_trees/starfruit.png" id="icon"]
+[ext_resource type="Script" uid="uid://bg2be8miqe4ud" path="res://scripts/item_definition.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+item_id = &"starfruit"
+display_name = "Starfruit"
+icon = ExtResource("icon")
+item_type = 2
+max_stack = 32000

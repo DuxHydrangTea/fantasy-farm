@@ -26,6 +26,7 @@ var _badge_elapsed: float = 1.0
 var _navigation: WorkerNavigation
 var _care_target: WeakRef
 var _path_to_work_point: bool = false
+var _local_roaming: bool = false
 
 func _exit_tree() -> void:
 	_release_care_target()
@@ -93,6 +94,35 @@ func _physics_process(delta: float) -> void:
 
 func _step(delta: float) -> void:
 	var actor: WorkerActor = movement.body as WorkerActor
+	if actor != null and actor.ambient != null:
+		var working: bool = false
+		if actor.worker_service != null:
+			var row: Dictionary = actor.worker_service.record_for(String(actor.persistent_id))
+			working = not row.is_empty() and actor.worker_service.running(row) and not row.task.is_empty() and row.task.get("kind", "") != "patrol"
+		if working:
+			_local_roaming = false
+			actor.ambient.reset_attention()
+			actor.ambient.home = Vector2.INF
+			movement.speed = actor.definition.move_speed
+		else:
+			actor.ambient.ensure_home()
+			# Explicit debug waypoints keep their authored movement contract.
+			movement.speed = actor.definition.move_speed if actor.worker_service == null and not patrol_points.is_empty() else minf(actor.definition.move_speed, NpcAmbientBehaviour.WALK_SPEED)
+			var interacting: bool = false
+			for child: Node in actor.get_children():
+				if child is WorkerBoard and (child as WorkerBoard).menu.is_open:
+					interacting = true
+			if actor.ambient.step_attention(delta, interacting):
+				return
+			if (actor.worker_service == null and patrol_points.is_empty()) or (actor.worker_service != null and not actor.worker_service.running(actor.worker_service.record_for(String(actor.persistent_id)))):
+				if not _local_roaming:
+					movement.cancel_target()
+					if _navigation != null and _navigation.has_focus:
+						_navigation.cancel()
+					_local_roaming = true
+				actor.ambient.step_roam(delta)
+				return
+			_local_roaming = false
 	if actor != null and actor.worker_service != null:
 		_step_work(actor, delta)
 		return
@@ -160,6 +190,11 @@ func _step_work(actor: WorkerActor, delta: float) -> void:
 	_sync_care_target(actor, row)
 	if row.is_empty():
 		return
+	# Old saves can contain a distant stroll goal. Replan locally on arrival
+	# in the online world rather than walking across the farm while idle.
+	if row.task.get("kind", "") == "patrol" and actor.ambient != null and WorkerRole.point(row.task.point).distance_to(actor.ambient.home) > actor.ambient.roam_radius + 0.01:
+		row.task.point = WorkerRole.pair(actor.worker_service.bridge.patrol_point(row))
+		movement.cancel_target()
 	_badge_elapsed += delta
 	if _badge_elapsed >= 0.25:
 		_badge_elapsed = 0.0
@@ -180,6 +215,9 @@ func _step_work(actor: WorkerActor, delta: float) -> void:
 		movement.cancel_target()
 		movement.stop()
 		animation.play("idle")
+		return
+	if task.kind == "patrol":
+		_step_stroll(actor, task, delta)
 		return
 	var goal: Vector2 = WorkerRole.point(task.point)
 	var distance: float = actor.global_position.distance_to(goal)
@@ -220,6 +258,29 @@ func _step_work(actor: WorkerActor, delta: float) -> void:
 	if not movement.has_target and actor.global_position.distance_to(goal) > movement.arrival_distance:
 		_path_to_work_point = true
 		_request_navigation(actor, goal)
+
+## Đi dạo chỉ theo đoạn thẳng đã kiểm tra; vật cản mới khiến NPC nghỉ tại chỗ
+## thay vì tìm đường vòng vượt khỏi phạm vi 3–5 ô.
+func _step_stroll(actor: WorkerActor, task: Dictionary, delta: float) -> void:
+	if _navigation != null and _navigation.has_focus:
+		_navigation.cancel()
+	_path_to_work_point = false
+	var goal: Vector2 = WorkerRole.point(task.point)
+	if actor.global_position.distance_to(goal) <= movement.arrival_distance:
+		movement.cancel_target()
+		movement.stop()
+		animation.play("idle")
+		return
+	if not movement.has_target or not movement.target_position.is_equal_approx(goal):
+		movement.set_target(goal)
+	var before: Vector2 = actor.global_position
+	movement.move_to_target(delta)
+	var displacement: Vector2 = actor.global_position - before
+	animation.face(displacement)
+	animation.play("walk" if not displacement.is_zero_approx() else "idle")
+	if not movement.has_target and actor.global_position.distance_to(goal) > movement.arrival_distance:
+		task.point = WorkerRole.pair(actor.global_position)
+		task.finish_at = actor.worker_service.world.farming.time_manager.now()
 
 func _update_badge(actor: WorkerActor, row: Dictionary) -> void:
 	var kind: String = String(row.task.get("kind", ""))

@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/Trees/FruitTrees64x80/dragon_fruit.png" id="1_tree"]
+[ext_resource type="Texture2D" path="res://assets/Trees/Shadows/Variants64x80/willow_shadow.png" id="ground_shadow"]
+
+[node name="DragonFruitTree" type="Node2D"]
+texture_filter = 1
+metadata/object_id = "dragon_fruit_tree"
+metadata/object_kind = "fruit_tree"
+metadata/source_visual = "res://assets/Trees/FruitTrees64x80/dragon_fruit.png"
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -37)
+texture = ExtResource("1_tree")
+
+[node name="GroundShadow" type="Sprite2D" parent="." unique_id=536403914]
+z_index = -1
+position = Vector2(0, -3)
+texture = ExtResource("ground_shadow")
