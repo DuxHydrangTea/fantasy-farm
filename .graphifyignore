@@ -1,0 +1,68 @@
+# Godot caches, builds, metadata & generated docs
+.godot/
+.dist/
+android/
+graphify-out/
+xml_documents/
+*.import
+*.uid
+*.tmp
+*.log
+**/__pycache__/
+*.py[cod]
+
+# Agent, IDE & nested repo directories
+.agents/
+.superpowers/
+.thinkrail/
+.zcode/
+fantasy-farm/
+
+# Third-party addons
+addons/
+
+# Game assets, media, localization & compiled resources
+assets/
+icons/
+sprite_frames/
+tilesets/
+localization/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.svg
+*.ico
+*.ogg
+*.wav
+*.mp3
+*.mp4
+*.webm
+*.ttf
+*.otf
+*.woff
+*.woff2
+*.zip
+*.po
+*.mo
+
+# Disposable outputs, debug saves & dated trial folders
+output/
+debug_saves/
+docs/*_2026-*/
+docs/*_trial*/
+docs/concepts/
+docs/decor_tree_shadows/
+docs/farmer_pixellab_*/
+docs/grass_*/
+docs/inn_palette/
+docs/oak_redesign/
+docs/**/*.json
+docs/**/*.html
+
+# Generated root HTML / index files
+api-docs.html
+docs.html
+index.html
+PROJECT_INDEX.md
